@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>QuickMath — Simple Math Game</title>
+<link rel="icon" href="data:," />
+<style>
+  :root{
+    --bg:#0f1721;
+    --card:#0b1220;
+    --accent:#60a5fa;
+    --muted:#9aa7b2;
+    --success:#34d399;
+    --danger:#fb7185;
+    --glass: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background:
+      radial-gradient(1000px 600px at 10% 10%, rgba(96,165,250,0.06), transparent 12%),
+      radial-gradient(900px 500px at 90% 90%, rgba(52,211,153,0.03), transparent 12%),
+      var(--bg);
+    color:#e6eef6;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+
+  .container{
+    width:100%;
+    max-width:920px;
+    background:var(--card);
+    border-radius:14px;
+    padding:20px;
+    box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.03);
+  }
+
+  header{
+    display:flex;
+    gap:16px;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:14px;
+  }
+  .brand{
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+  .logo{
+    width:52px;height:52px;border-radius:10px;
+    background:linear-gradient(135deg,var(--accent),#7c3aed);
+    display:flex;align-items:center;justify-content:center;font-weight:700;
+    color:#05263b;font-size:20px;box-shadow:0 4px 18px rgba(96,165,250,0.12);
+  }
+  h1{margin:0;font-size:18px}
+  p.lead{margin:0;color:var(--muted);font-size:13px}
+
+  .controls{
+    display:flex;
+    gap:10px;
+    align-items:center;
+  }
+  select,button,input[type="checkbox"]{appearance:none}
+  .select, .btn {
+    background:var(--glass);
+    border:1px solid rgba(255,255,255,0.04);
+    padding:8px 12px;border-radius:10px;color:inherit;font-size:14px;
+  }
+  .btn{
+    cursor:pointer;
+  }
+
+  main{
+    display:grid;
+    grid-template-columns: 1fr 320px;
+    gap:18px;
+    align-items:start;
+  }
+
+  .game{
+    background:linear-gradient(180deg, rgba(255,255,255,0.012), rgba(255,255,255,0.006));
+    border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,0.02);
+  }
+
+  .question{
+    display:flex;
+    gap:14px;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:12px;
+  }
+  .qbox{
+    font-size:42px;font-weight:700;
+    background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    padding:18px;border-radius:12px;min-width:220px;text-align:center;
+    box-shadow:0 6px 18px rgba(2,6,23,0.6);
+  }
+
+  .answer-area{
+    display:flex;gap:10px;align-items:center;
+  }
+  input[type="number"]{
+    padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);
+    width:160px;background:transparent;color:inherit;font-size:16px;
+  }
+  .submit{
+    padding:12px 14px;border-radius:10px;border:none;background:var(--accent);color:#05263b;font-weight:700;
+    cursor:pointer;
+  }
+
+  .feedback{
+    height:36px;display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:600;margin-top:10px;
+  }
+  .chip{padding:6px 10px;border-radius:999px;font-size:13px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02)}
+
+  .stats{
+    display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;
+  }
+  .stat{
+    flex:1 1 120px;padding:12px;border-radius:10px;background:rgba(255,255,255,0.01);
+    border:1px solid rgba(255,255,255,0.02);
+  }
+  .stat h3{margin:0;font-size:20px}
+  .stat p{margin:4px 0 0;color:var(--muted);font-size:13px}
+
+  .sidebar{
+    background:linear-gradient(180deg, rgba(255,255,255,0.012), rgba(255,255,255,0.006));
+    border-radius:12px;padding:16px;border:1px solid rgba(255,255,255,0.02);
+  }
+
+  .progress{
+    height:14px;background:rgba(255,255,255,0.03);border-radius:999px;overflow:hidden;margin-bottom:12px;
+  }
+  .prog-inner{
+    height:100%;width:0%;background:linear-gradient(90deg,var(--accent),#7c3aed);
+    transition:width .35s ease;
+  }
+
+  label{display:block;font-size:13px;margin-bottom:8px;color:var(--muted)}
+
+  .modes{display:flex;gap:8px;flex-wrap:wrap}
+  .mode{padding:8px 10px;border-radius:9px;background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.02);cursor:pointer}
+  .mode.active{outline:2px solid rgba(96,165,250,0.18)}
+
+  footer{margin-top:14px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;align-items:center}
+  small a{color:var(--accent);text-decoration:none}
+
+  /* simple animations */
+  .correct{color:var(--success); animation:pop .32s ease;}
+  .wrong{color:var(--danger); animation:shake .42s ease;}
+  @keyframes pop{0%{transform:scale(.98);opacity:.6}100%{transform:none;opacity:1}}
+  @keyframes shake{0%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}100%{transform:translateX(0)}}
+
+  /* responsive */
+  @media (max-width:880px){
+    main{grid-template-columns:1fr}
+    .sidebar{order:2}
+  }
+</style>
+</head>
+<body>
+  <div class="container" role="application" aria-label="QuickMath game">
+    <header>
+      <div class="brand">
+        <div class="logo">QM</div>
+        <div>
+          <h1>QuickMath</h1>
+          <p class="lead">Fast math practice — aim for a streak!</p>
+        </div>
+      </div>
+      <div class="controls" aria-hidden="false">
+        <label for="difficulty" class="visually-hidden">Difficulty</label>
+        <select id="difficulty" class="select" title="Select difficulty">
+          <option value="easy">Easy (0–10)</option>
+          <option value="medium" selected>Medium (0–50)</option>
+          <option value="hard">Hard (0–200)</option>
+        </select>
+        <select id="operation" class="select" title="Operation">
+          <option value="mixed" selected>Mixed</option>
+          <option value="add">Addition</option>
+          <option value="sub">Subtraction</option>
+          <option value="mul">Multiplication</option>
+          <option value="div">Division</option>
+        </select>
+        <button id="reset" class="btn">Reset</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="game" aria-labelledby="gameTitle">
+        <h2 id="gameTitle" style="margin-top:0">Question</h2>
+
+        <div class="question" aria-live="polite">
+          <div class="qbox" id="questionBox">—</div>
+
+          <div style="flex:1" class="answer-area">
+            <div style="flex:1">
+              <label for="answer" id="answerLabel" style="font-size:13px;color:var(--muted)">Your answer</label>
+              <input inputmode="numeric" id="answer" type="number" autocomplete="off" aria-labelledby="answerLabel" placeholder="Type a number">
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <button id="submit" class="submit">Submit</button>
+              <button id="skip" class="btn" style="background:transparent;border:1px solid rgba(255,255,255,0.04)">Skip</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="feedback" id="feedback" aria-live="polite">
+          <span id="feedbackText" class="chip">Ready</span>
+          <small style="color:var(--muted)">Tip: press Enter to submit</small>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><h3 id="score">0</h3><p>Score</p></div>
+          <div class="stat"><h3 id="correct">0</h3><p>Correct</p></div>
+          <div class="stat"><h3 id="wrong">0</h3><p>Wrong</p></div>
+          <div class="stat"><h3 id="streak">0</h3><p>Current Streak</p></div>
+        </div>
+
+      </section>
+
+      <aside class="sidebar" aria-labelledby="controlsTitle">
+        <h3 id="controlsTitle" style="margin-top:0">Settings & Progress</h3>
+
+        <label>Progress</label>
+        <div class="progress" aria-hidden="true"><div id="progInner" class="prog-inner"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+          <small id="qCount">0 questions</small>
+          <small id="acc">0% accuracy</small>
+        </div>
+
+        <label>Mode</label>
+        <div class="modes" role="tablist" aria-label="Game modes">
+          <button class="mode active" data-mode="endless">Endless</button>
+          <button class="mode" data-mode="timed">Timed (60s)</button>
+        </div>
+
+        <div style="margin-top:12px">
+          <label for="timerLen">Timed length (s)</label>
+          <select id="timerLen" class="select">
+            <option value="30">30</option>
+            <option value="45">45</option>
+            <option value="60" selected>60</option>
+            <option value="90">90</option>
+          </select>
+        </div>
+
+        <div style="margin-top:12px">
+          <label>Controls</label>
+          <div style="display:flex;gap:8px">
+            <button id="newQ" class="btn">New Question</button>
+            <button id="share" class="btn" title="Copy score to clipboard">Share</button>
+          </div>
+        </div>
+
+        <footer>
+          <small>Made for practice • <a href="#" id="helpLink">How to play</a></small>
+          <small id="timerDisplay"></small>
+        </footer>
+      </aside>
+    </main>
+  </div>
+
+<script>
+(() => {
+  // State
+  const state = {
+    difficulty: 'medium',
+    operation: 'mixed',
+    score: 0,
+    correct: 0,
+    wrong: 0,
+    streak: 0,
+    questionsAsked: 0,
+    mode: 'endless', // or 'timed'
+    timer: null,
+    timeLeft: 0
+  };
+
+  // Elements
+  const qBox = document.getElementById('questionBox');
+  const answerInput = document.getElementById('answer');
+  const submitBtn = document.getElementById('submit');
+  const skipBtn = document.getElementById('skip');
+  const feedback = document.getElementById('feedbackText');
+  const scoreEl = document.getElementById('score');
+  const correctEl = document.getElementById('correct');
+  const wrongEl = document.getElementById('wrong');
+  const streakEl = document.getElementById('streak');
+  const progInner = document.getElementById('progInner');
+  const qCount = document.getElementById('qCount');
+  const acc = document.getElementById('acc');
+  const difficultySel = document.getElementById('difficulty');
+  const operationSel = document.getElementById('operation');
+  const modes = document.querySelectorAll('.mode');
+  const newQBtn = document.getElementById('newQ');
+  const resetBtn = document.getElementById('reset');
+  const shareBtn = document.getElementById('share');
+  const timerDisplay = document.getElementById('timerDisplay');
+  const timerLenSel = document.getElementById('timerLen');
+
+  let currentQuestion = null;
+
+  // Utilities
+  function randInt(min, max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+  function getRange(diff){
+    if(diff==='easy') return [0,10];
+    if(diff==='hard') return [0,200];
+    return [0,50];
+  }
+
+  function generateQuestion(){
+    const op = state.operation === 'mixed' ? ['add','sub','mul','div'][randInt(0,3)] : state.operation;
+    const [min,max] = getRange(state.difficulty);
+    let a,b,answer,display;
+    if(op==='add'){
+      a = randInt(min,max);
+      b = randInt(min,max);
+      answer = a + b;
+      display = `${a} + ${b}`;
+    } else if(op==='sub'){
+      a = randInt(min,max);
+      b = randInt(min,Math.min(a,max)); // avoid negative by making b <= a
+      answer = a - b;
+      display = `${a} − ${b}`;
+    } else if(op==='mul'){
+      a = randInt(Math.max(0,min), Math.min(max, Math.floor(max/2)+10));
+      b = randInt(0, Math.min(max, 12));
+      answer = a * b;
+      display = `${a} × ${b}`;
+    } else { // div -> make clean division
+      b = randInt(1, Math.min(12, Math.max(2,min+12)));
+      answer = randInt(min, Math.max(min, Math.floor(max/Math.max(1,b))));
+      a = answer * b;
+      display = `${a} ÷ ${b}`;
+    }
+    return {display, answer, op};
+  }
+
+  function renderQuestion(q){
+    currentQuestion = q;
+    qBox.textContent = q.display;
+    answerInput.value = '';
+    answerInput.focus();
+  }
+
+  function updateStatsUI(){
+    scoreEl.textContent = state.score;
+    correctEl.textContent = state.correct;
+    wrongEl.textContent = state.wrong;
+    streakEl.textContent = state.streak;
+    qCount.textContent = `${state.questionsAsked} question${state.questionsAsked === 1 ? '' : 's'}`;
+    const accuracy = state.questionsAsked ? Math.round((state.correct / state.questionsAsked)*100) : 0;
+    acc.textContent = `${accuracy}% accuracy`;
+    const prog = Math.min(100, Math.round((state.correct / Math.max(1,state.questionsAsked))*100));
+    progInner.style.width = prog + '%';
+  }
+
+  function giveFeedback(ok, correctAnswer=null){
+    if(ok){
+      feedback.textContent = 'Correct ✓';
+      feedback.classList.remove('wrong');
+      feedback.classList.add('correct');
+    } else {
+      feedback.textContent = 'Wrong ✕ — Correct: ' + correctAnswer;
+      feedback.classList.remove('correct');
+      feedback.classList.add('wrong');
+    }
+    setTimeout(()=>{ feedback.classList.remove('correct','wrong'); }, 800);
+  }
+
+  function submitAnswer(){
+    const val = answerInput.value.trim();
+    if(val === ''){
+      answerInput.focus();
+      return;
+    }
+    // accept decimals for division answers; otherwise integer
+    let numeric = Number(val);
+    let correctAns = currentQuestion.answer;
+    // For division, accept answers exact or rounded to 2 decimals
+    const isDiv = currentQuestion.op === 'div';
+    let isCorrect = false;
+    if(isNaN(numeric)) numeric = null;
+    if(numeric !== null){
+      if(isDiv){
+        // accept if absolute difference <= 0.01
+        isCorrect = Math.abs(numeric - correctAns) <= 0.01;
+      } else {
+        isCorrect = Math.abs(numeric - correctAns) < 1e-9; // exact match for integers
+      }
+    }
+
+    state.questionsAsked += 1;
+    if(isCorrect){
+      state.correct += 1;
+      state.score += 10 + Math.min(40, state.streak*2);
+      state.streak += 1;
+      giveFeedback(true);
+    } else {
+      state.wrong += 1;
+      state.score = Math.max(0, state.score - 5);
+      state.streak = 0;
+      giveFeedback(false, correctAns);
+    }
+    updateStatsUI();
+    // auto-next
+    if(state.mode === 'endless'){
+      setTimeout(()=> nextQuestion(), 400);
+    }
+  }
+
+  function nextQuestion(){
+    const q = generateQuestion();
+    renderQuestion(q);
+  }
+
+  function resetAll(){
+    state.score = 0;
+    state.correct = 0;
+    state.wrong = 0;
+    state.streak = 0;
+    state.questionsAsked = 0;
+    updateStatsUI();
+    state.mode = 'endless';
+    modes.forEach(m=>m.classList.toggle('active', m.dataset.mode===state.mode));
+    stopTimer();
+    timerDisplay.textContent = '';
+    feedback.textContent = 'Ready';
+    nextQuestion();
+  }
+
+  // Timer functions
+  function startTimer(seconds){
+    stopTimer();
+    state.timeLeft = seconds;
+    timerDisplay.textContent = `${state.timeLeft}s`;
+    state.timer = setInterval(()=>{
+      state.timeLeft -= 1;
+      timerDisplay.textContent = `${state.timeLeft}s`;
+      if(state.timeLeft <= 0){
+        stopTimer();
+        // finish timed session
+        feedback.textContent = `Time's up! Score: ${state.score}`;
+        // freeze further inputs until user clicks New Question or Reset
+        answerInput.disabled = true;
+        submitBtn.disabled = true;
+      }
+    }, 1000);
+  }
+  function stopTimer(){
+    if(state.timer) {
+      clearInterval(state.timer);
+      state.timer = null;
+    }
+    answerInput.disabled = false;
+    submitBtn.disabled = false;
+  }
+
+  // Event listeners
+  submitBtn.addEventListener('click', submitAnswer);
+  answerInput.addEventListener('keydown', e=>{
+    if(e.key === 'Enter') submitAnswer();
+  });
+  skipBtn.addEventListener('click', () => {
+    state.wrong += 1;
+    state.questionsAsked += 1;
+    state.streak = 0;
+    giveFeedback(false, currentQuestion.answer);
+    updateStatsUI();
+    setTimeout(nextQuestion, 350);
+  });
+
+  difficultySel.addEventListener('change', e=>{
+    state.difficulty = e.target.value;
+    nextQuestion();
+  });
+  operationSel.addEventListener('change', e=>{
+    state.operation = e.target.value;
+    nextQuestion();
+  });
+
+  modes.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      modes.forEach(m=>m.classList.remove('active'));
+      btn.classList.add('active');
+      state.mode = btn.dataset.mode;
+      if(state.mode === 'timed'){
+        const len = Number(timerLenSel.value || 60);
+        startTimer(len);
+      } else {
+        stopTimer();
+        timerDisplay.textContent = '';
+      }
+    });
+  });
+
+  newQBtn.addEventListener('click', nextQuestion);
+  resetBtn.addEventListener('click', resetAll);
+
+  shareBtn.addEventListener('click', async ()=>{
+    const text = `QuickMath score: ${state.score} (Correct: ${state.correct}, Streak: ${state.streak})`;
+    try {
+      await navigator.clipboard.writeText(text);
+      feedback.textContent = 'Score copied to clipboard';
+      setTimeout(()=> feedback.textContent = 'Ready', 1200);
+    } catch(e){
+      alert(text);
+    }
+  });
+
+  timerLenSel.addEventListener('change', ()=>{
+    if(state.mode === 'timed'){
+      startTimer(Number(timerLenSel.value));
+    }
+  });
+
+  document.getElementById('helpLink').addEventListener('click', (e)=>{
+    e.preventDefault();
+    alert('Solve the math expression shown. Type your answer and press Enter or Submit. Use modes or difficulty to change the challenge. In timed mode you have limited seconds.');
+  });
+
+  // Initialize
+  updateStatsUI();
+  nextQuestion();
+
+  // small accessibility: focus answer on page load
+  setTimeout(()=> answerInput.focus(), 350);
+})();
+</script>
+</body>
+</html>
